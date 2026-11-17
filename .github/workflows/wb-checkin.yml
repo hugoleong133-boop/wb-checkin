@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: wb-checkin
@@ -53,3 +54,16 @@ jobs:
             git commit -m "keepalive $(date -u +%F)"
             git push
           fi
+
+      # 失败告警：开一个 Issue，GitHub 会因此给你发通知/邮件（比内置失败邮件更显眼）
+      - name: Alert issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create \
+            --repo "${{ github.repository }}" \
+            --title "签到失败 $(date -u +%F)" \
+            --body "运行日志: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+          || true
+
