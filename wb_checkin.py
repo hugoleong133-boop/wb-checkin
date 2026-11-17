@@ -232,6 +232,7 @@ def main():
     ap.add_argument("--save", action="store_true")
     ap.add_argument("--include-ai", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--timeout", type=int, default=25)
     args = ap.parse_args()
 
@@ -261,7 +262,8 @@ def main():
                 os.chmod(args.export, 0o600)
         except Exception:
             pass
-        print("已导出 %d 个账号 -> %s（内含活 token，请勿外传）" % (len(accounts), args.export), file=sys.stderr)
+        if not args.quiet:
+            print("已导出 %d 个账号 -> %s（内含活 token，请勿外传）" % (len(accounts), args.export), file=sys.stderr)
 
     results = []
     any_fail = False

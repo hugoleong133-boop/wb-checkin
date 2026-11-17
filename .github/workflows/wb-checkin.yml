@@ -9,7 +9,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: wb-checkin
+  cancel-in-progress: false
 
 jobs:
   checkin:
@@ -33,3 +37,19 @@ jobs:
           chmod 600 wb-accounts.json
           python wb_checkin.py --accounts wb-accounts.json
           rm -f wb-accounts.json
+
+      # 保活：私有仓库连续 60 天无提交会被 GitHub 停用 schedule。
+      # 每次运行写一个时间戳提交，保证定时任务永不被停。
+      - name: Keepalive commit
+        if: always()
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > last-run.txt
+          git config user.name "wb-checkin-bot"
+          git config user.email "wb-checkin-bot@users.noreply.github.com"
+          git add last-run.txt
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "keepalive $(date -u +%F)"
+            git push
+          fi
