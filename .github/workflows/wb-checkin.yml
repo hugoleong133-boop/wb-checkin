@@ -1,0 +1,35 @@
+name: WorkBuddy daily check-in
+
+on:
+  schedule:
+    # GitHub cron 用 UTC；北京时间 00:05 = 前一天 16:05 UTC
+    - cron: '5 16 * * *'
+    # 补跑一次，防止单次失败（幂等，已签到的会返回 already）
+    - cron: '40 16 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run check-in
+        env:
+          WB_ACCOUNTS_B64: ${{ secrets.WB_ACCOUNTS_B64 }}
+        run: |
+          if [ -z "$WB_ACCOUNTS_B64" ]; then
+            echo "::error::secret WB_ACCOUNTS_B64 未设置"; exit 1
+          fi
+          echo "$WB_ACCOUNTS_B64" | base64 -d > wb-accounts.json
+          chmod 600 wb-accounts.json
+          python wb_checkin.py --accounts wb-accounts.json
+          rm -f wb-accounts.json

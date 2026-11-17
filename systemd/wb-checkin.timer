@@ -1,0 +1,13 @@
+[Unit]
+Description=Run WorkBuddy check-in daily at 00:05 (Asia/Shanghai)
+
+[Timer]
+# 服务器时区不是 Asia/Shanghai 时，用下面这行带时区（systemd 240+）
+OnCalendar=*-*-* 00:05:00 Asia/Shanghai
+# 服务器关机/离线错过的，开机后补跑一次
+Persistent=true
+# 再补一次，幂等
+OnCalendar=*-*-* 00:40:00 Asia/Shanghai
+
+[Install]
+WantedBy=timers.target

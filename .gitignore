@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+wb-accounts.json
+accounts.json
+*.log
+.env

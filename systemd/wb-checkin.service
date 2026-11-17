@@ -1,0 +1,12 @@
+[Unit]
+Description=WorkBuddy daily check-in
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# 账号文件放在只有 root 可读的位置
+ExecStart=/usr/bin/python3 /opt/wb-checkin/wb_checkin.py --accounts /etc/wb-checkin/accounts.json
+# 需要 token 由脚本自己续期时改成:
+# ExecStart=/usr/bin/python3 /opt/wb-checkin/wb_checkin.py --accounts /etc/wb-checkin/accounts.json --refresh --save
+User=root
