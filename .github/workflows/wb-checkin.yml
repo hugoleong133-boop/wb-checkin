@@ -43,20 +43,32 @@ jobs:
           rm -f wb-accounts.json
 
       # 保活：私有仓库连续 60 天无提交会被 GitHub 停用 schedule。
-      # 每次运行写一个时间戳提交，保证定时任务永不被停。
+      # 只写"日期"（不是时分秒）→ 一天最多一次提交，减少并发冲突；
+      # push 前 rebase + 重试，失败也不让整个签到任务变红（避免误报邮件）。
       - name: Keepalive commit
         if: always()
         run: |
-          date -u +"%Y-%m-%dT%H:%M:%SZ" > last-run.txt
+          DAY=$(date -u +%F)
+          echo "$DAY" > last-run.txt
           git config user.name "wb-checkin-bot"
           git config user.email "wb-checkin-bot@users.noreply.github.com"
           git add last-run.txt
           if git diff --cached --quiet; then
             echo "no change"
-          else
-            git commit -m "keepalive $(date -u +%F)"
-            git push
+            exit 0
           fi
+          git commit -m "keepalive $DAY" || exit 0
+          for i in 1 2 3 4; do
+            if git pull --rebase --autostash origin main && git push origin main; then
+              echo "keepalive pushed"
+              exit 0
+            fi
+            echo "push attempt $i failed, retrying..."
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "::warning::keepalive push failed after retries (non-fatal)"
+          exit 0
 
       # 失败告警：开一个 Issue，GitHub 会因此给你发通知/邮件（比内置失败邮件更显眼）
       - name: Alert issue on failure
