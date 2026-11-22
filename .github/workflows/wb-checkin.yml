@@ -3,12 +3,12 @@ name: WorkBuddy daily check-in
 on:
   schedule:
     # GitHub cron 用 UTC；北京时间 = UTC+8
-    # 00:05 / 00:40 主跑（零点后立刻签）
+    # 每日重点档：00:05 / 00:40（零点后立刻签，双保险）
     - cron: '5 16 * * *'
     - cron: '40 16 * * *'
-    # 12:05 / 18:05 白天补跑（若凌晨那次因 GitHub 调度延迟被丢，白天补上）
-    - cron: '5 4 * * *'
-    - cron: '5 10 * * *'
+    # 白天补跑档（若凌晨被 GitHub 调度丢掉，白天补上）
+    - cron: '5 4 * * *'    # 北京 12:05
+    - cron: '5 10 * * *'   # 北京 18:05
   workflow_dispatch:
 
 permissions:
