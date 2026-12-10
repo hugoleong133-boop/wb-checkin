@@ -42,7 +42,14 @@ try {
   $ErrorActionPreference = $prevEap
   if (-not (Test-Path $tmp) -or (Get-Item $tmp).Length -lt 100) { throw 'export failed or empty' }
 
-  $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($tmp))
+  $bytes = [IO.File]::ReadAllBytes($tmp)
+  # GitHub Secret 上限约 64KB：先 gzip 再 base64，账号多也不会超
+  $ms = New-Object IO.MemoryStream
+  $gz = New-Object IO.Compression.GZipStream($ms, [IO.Compression.CompressionMode]::Compress)
+  $gz.Write($bytes, 0, $bytes.Length)
+  $gz.Close()
+  $b64 = [Convert]::ToBase64String($ms.ToArray())
+  $ms.Dispose()
 
   $gh = (Get-Command gh.exe -ErrorAction SilentlyContinue).Source
   if (-not $gh) { $gh = 'C:\Program Files\GitHub CLI\gh.exe' }

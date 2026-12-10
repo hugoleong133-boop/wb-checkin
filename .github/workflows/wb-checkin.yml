@@ -37,7 +37,7 @@ jobs:
           if [ -z "$WB_ACCOUNTS_B64" ]; then
             echo "::error::secret WB_ACCOUNTS_B64 未设置"; exit 1
           fi
-          echo "$WB_ACCOUNTS_B64" | base64 -d > wb-accounts.json
+          echo "$WB_ACCOUNTS_B64" | base64 -d | gunzip > wb-accounts.json
           chmod 600 wb-accounts.json
           python wb_checkin.py --accounts wb-accounts.json
           rm -f wb-accounts.json
