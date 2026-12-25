@@ -38,7 +38,7 @@ try {
   $env:PYTHONIOENCODING = 'utf-8'
   $prevEap = $ErrorActionPreference
   $ErrorActionPreference = 'Continue'
-  & $python $py --from-magpie --export $tmp --quiet 2>&1 | Out-Null
+  & $python $py --from-magpie --include-ai --export $tmp --quiet 2>&1 | Out-Null
   $ErrorActionPreference = $prevEap
   if (-not (Test-Path $tmp) -or (Get-Item $tmp).Length -lt 100) { throw 'export failed or empty' }
 

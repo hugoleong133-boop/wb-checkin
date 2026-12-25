@@ -59,7 +59,7 @@ def load_from_magpie(include_ai=False):
             continue
         if k == "workbuddy" or k.startswith("workbuddy#"):
             pass
-        elif include_ai and k == "workbuddy-ai":
+        elif include_ai and (k == "workbuddy-ai" or k.startswith("workbuddy-ai#")):
             pass
         else:
             continue
@@ -75,8 +75,15 @@ def load_from_magpie(include_ai=False):
     return out
 
 
-def http_post(path, headers, body=None, timeout=25):
-    url = ENDPOINT + path
+def endpoint_for(acc):
+    dom = (acc.get("domain") or "").lower()
+    if "workbuddy.ai" in dom:
+        return "https://www.workbuddy.ai"
+    return ENDPOINT
+
+
+def http_post(path, headers, body=None, timeout=25, base=None):
+    url = (base or ENDPOINT) + path
     data = json.dumps(body if body is not None else {}).encode("utf-8")
     req = urllib.request.Request(url, data=data, method="POST")
     req.add_header("Content-Type", "application/json")
@@ -102,7 +109,7 @@ def meter(acc, path, body=None, timeout=25):
         "X-Product": "SaaS",
         "X-IDE-Type": "WorkBuddy",
     }
-    status, text = http_post(path, headers, body, timeout)
+    status, text = http_post(path, headers, body, timeout, endpoint_for(acc))
     if status is None:
         return None, {"status": None, "code": None, "msg": text}
     try:
@@ -127,7 +134,7 @@ def do_refresh(acc, timeout=25):
         "X-Auth-Refresh-Source": "plugin",
         "X-Domain": acc.get("domain") or "copilot.tencent.com",
     }
-    status, text = http_post(REFRESH_PATH, headers, {}, timeout)
+    status, text = http_post(REFRESH_PATH, headers, {}, timeout, endpoint_for(acc))
     if status is None:
         return None, {"msg": text}
     try:
